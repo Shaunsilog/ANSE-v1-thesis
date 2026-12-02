@@ -1,0 +1,10 @@
+# Install PyTorch FIRST with CUDA 12.8 (required for RTX 50-series / Blackwell GPUs):
+#   pip install torch --index-url https://download.pytorch.org/whl/cu128
+# Then:
+#   pip install -r requirements.txt
+transformers>=4.51.0
+accelerate>=1.0.0
+bitsandbytes>=0.45.0
+fastapi>=0.115.0
+uvicorn>=0.30.0
+python-dotenv>=1.0,<2.0

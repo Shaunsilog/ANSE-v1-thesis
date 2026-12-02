@@ -1,0 +1,35 @@
+# Keeps the Supabase free-tier project from pausing.
+# Supabase pauses free projects after 7 days with no database activity, and a
+# paused project refuses every connection until someone restores it from the
+# dashboard. This job runs a tiny read-only query every 3 days so that never happens.
+#
+# Setup: add the repo secret DATABASE_URL (Settings -> Secrets and variables ->
+# Actions), using the same Session Pooler string as backend/.env.
+# Without the secret, the job skips with a warning, so forks/copies without
+# a database don't fail.
+
+name: Supabase keep-alive
+
+on:
+  schedule:
+    - cron: "0 1 */3 * *"   # 01:00 UTC (9:00 AM PHT) every 3rd day
+  workflow_dispatch:          # "Run workflow" button, for testing
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Query the database
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          PGSSLMODE: require
+          PGCONNECT_TIMEOUT: "15"
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "::warning::DATABASE_URL secret is not set; skipping keep-alive."
+            exit 0
+          fi
+          # Read-only query on a real table (Django's migration log). It counts as activity
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -tAc \
+            "SELECT 'ok: ' || count(*) || ' migrations applied' FROM django_migrations;"
