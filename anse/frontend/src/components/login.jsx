@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { apiFetch, errorMessage, postBody, publicFetch } from "../api";
 
-// Public by design: Google shows this ID to every browser. Set VITE_GOOGLE_CLIENT_ID to use a different one.
-const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || "773444276196-g0unt5m82go4ualrluce24aiqd42i81o.apps.googleusercontent.com";
+// ANSE v1 deployment: email login only, so no Google client ID (the button stays hidden).
+const GOOGLE_CLIENT_ID = "";
 const GOOGLE_SCRIPT_URL = "https://accounts.google.com/gsi/client?hl=en";
 
 // Loads Google's sign-in script once, however many times the page is opened.
