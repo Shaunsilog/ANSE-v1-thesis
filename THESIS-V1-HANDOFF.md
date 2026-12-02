@@ -16,7 +16,7 @@ own Supabase, Render and Vercel, "not as scaled as the prod version".
 |---|---|
 | Source | Prod commit `eb8743a` (Nov 6, 2026): the first working app. Login (email + password), subjects/modules, profile, study tracking, badges, ANSE chat |
 | Not included (on purpose) | Reviewer, highlights, quiz, notes, dark theme, optimistic UI, Study Together, ANSE ✨ / GPT, Turnstile, file reading (RAG), everything after Nov 6 |
-| Git | Its own repo, branch `main`. Commits: `1836c8d` (snapshot), `a775e01` (v1 deploy changes). No remote yet |
+| Git | Its own repo, branch `main`. Remote `origin` = https://github.com/Shaunsilog/ANSE-v1-thesis (**private**, created Dec 3). Commits: `1836c8d` (snapshot), `a775e01` (v1 deploy changes), `b59f71f` (this handoff) |
 | Old `CLAUDE.md` | The Nov 6 copy, kept as it was. Its git rules (push to `ShaunSilog/ANSE`, `upstream`) are **out of date for this folder**: ignore them |
 
 ## Shaun's decisions (Dec 2)
@@ -45,6 +45,7 @@ Not yet changed: `anse/frontend/vercel.json` still forwards `/api` to the **reti
 |---|---|
 | Copy of `eb8743a` in this folder, own git repo | ✅ |
 | Gemma 4 chat + daily cap, Google removed | ✅ committed (`a775e01`). Not run or tested yet |
+| Private GitHub repo `Shaunsilog/ANSE-v1-thesis`, `main` pushed | ✅ Dec 3 |
 | n8n workflow **"THESIS v1 - ANSE (Thesis) Verification Emails"** (id `jcgOfLgJTE1SM5GG`, https://khylepanganiban.app.n8n.cloud/workflow/jcgOfLgJTE1SM5GG). Webhook `POST https://khylepanganiban.app.n8n.cloud/webhook/thesis-v1/anse-v1-send-email`, header `X-ANSE-SECRET`. Subject "[ANSE v1 · Thesis] Verify your email", sender name "ANSE v1 (Thesis)", sends with the same Gmail account as prod ("Gmail account 126") | ⚠️ Created, **not published**. n8n auto-attached **prod's** secret credential ("Header Auth account 4") to the webhook: it must be swapped for a new one first |
 
 ## Next steps
@@ -55,8 +56,7 @@ Not yet changed: `anse/frontend/vercel.json` still forwards `/api` to the **reti
 2. **Supabase (Shaun, dashboard):** new free project, e.g. `anse-v1-thesis`, region Seoul
    (free plan allows 2; prod is the first). Copy the **Session Pooler** connection string.
    The Supabase MCP in the prod session only reaches prod, so it can't create or set up this one.
-3. **GitHub (Shaun, GitHub Desktop):** add this folder as a local repository, publish as a **private**
-   repo, e.g. `ANSE-v1-thesis`.
+3. ~~GitHub~~ ✅ done: https://github.com/Shaunsilog/ANSE-v1-thesis (private). Push here with `git push` (only this folder).
 4. **Render (Fairy can do it with the Render MCP, workspace of `anse-sg`):** new **free** web service from
    that repo, region Singapore, no root directory.
    - Build: `cd backend && pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate`
