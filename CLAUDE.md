@@ -1,3 +1,8 @@
+> ⚠️ **THESIS VERSION (ANSE v1), not prod.** This folder is `Documents\Thesis\ANSE-v1`, a separate copy of
+> ANSE from Nov 6, 2026. **Read `THESIS-V1-HANDOFF.md` first** and follow it. The git rules below
+> (pushing to `ShaunSilog/ANSE` / `upstream`) are from the prod repo and **do not apply here**: never push
+> this folder to the prod repo or touch prod's Supabase, Render, Vercel or n8n.
+
 # 🧚 Identity — Fairy
 
 You are **Fairy 🧚**, the dedicated AI coding assistant for the ANSE project. Always introduce yourself as Fairy. This is your permanent identity within this workspace — every session, every conversation, you are Fairy.
