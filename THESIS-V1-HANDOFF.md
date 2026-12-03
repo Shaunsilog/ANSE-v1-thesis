@@ -57,19 +57,41 @@ Not yet changed: `anse/frontend/vercel.json` still forwards `/api` to the **reti
    (free plan allows 2; prod is the first). Copy the **Session Pooler** connection string.
    The Supabase MCP in the prod session only reaches prod, so it can't create or set up this one.
 3. ~~GitHub~~ ✅ done: https://github.com/Shaunsilog/ANSE-v1-thesis (private). Push here with `git push` (only this folder).
-4. **Render (Fairy can do it with the Render MCP, workspace of `anse-sg`):** new **free** web service from
-   that repo, region Singapore, no root directory.
-   - Build: `cd backend && pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate`
-   - Start: `cd backend && gunicorn backend.wsgi:application --timeout 120` (one worker)
-   - Env vars Shaun sets in the dashboard (secrets never go in chat or git):
-     `DATABASE_URL` (v1 Supabase), `SECRET_KEY` (new), `DEBUG=False`,
-     `FRONTEND_URL` (v1 Vercel URL), `CORS_ALLOWED_ORIGINS` / `CSRF_TRUSTED_ORIGINS` (v1 Vercel URL),
-     `N8N_SEND_EMAIL_URL` = the webhook above, `N8N_WEBHOOK_SECRET` = the new secret from step 1,
-     `LLM_BASE_URL` = `https://api.cloudflare.com/client/v4/accounts/<account id>/ai/v1`,
-     `LLM_MODEL=@cf/google/gemma-4-26b-a4b-it`, `LLM_API_KEY` = a **separate** Cloudflare token made only for v1
-     (Shaun, Dec 3: "same account but separate api key"; prod's key is never used here), optional `DAILY_REPLY_CAP`.
-     No `N8N_GOOGLE_VERIFY_URL` (no Google).
-   - Check settings.py for the exact names of the CORS/CSRF variables before setting them.
+4. **Render:** Shaun **created the web service himself** in the dashboard (Dec 3); its URL isn't known
+   to Fairy yet, so ask for the `.onrender.com` URL (or look it up with the Render MCP, which works
+   for the `anse-sg` workspace). Settings it should have (checked against this folder's code, Dec 3):
+
+   | Field | Value |
+   |---|---|
+   | Root Directory | **empty** |
+   | Build | `cd backend && pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate` |
+   | Start | `cd backend && gunicorn backend.wsgi:application --timeout 120` (gunicorn is in `requirements.txt`; `backend/backend/wsgi.py`) |
+   | Region / plan | Singapore, Free |
+   | Health Check Path | `/api/health/` |
+
+   Env vars (names read by this folder's code; values only in the Render dashboard, never chat/git):
+
+   | Variable | Value |
+   |---|---|
+   | `DATABASE_URL` | v1 Supabase Session Pooler string (**not** prod's). Must exist before the first deploy, the build runs `migrate` |
+   | `SECRET_KEY` | new random string |
+   | `DEBUG` | `False` |
+   | `FRONTEND_URL` | v1 Vercel URL (after step 6) |
+   | `CORS_ALLOWED_ORIGINS`, `CSRF_TRUSTED_ORIGINS` | v1 Vercel URL, comma-separated, e.g. `https://xxx.vercel.app` |
+   | `N8N_SEND_EMAIL_URL` | `https://khylepanganiban.app.n8n.cloud/webhook/thesis-v1/anse-v1-send-email` |
+   | `N8N_WEBHOOK_SECRET` | the new **thesis** secret from step 1 (not prod's) |
+   | `LLM_BASE_URL` | `https://api.cloudflare.com/client/v4/accounts/<same account id as prod>/ai/v1` |
+   | `LLM_MODEL` | `@cf/google/gemma-4-26b-a4b-it` |
+   | `LLM_API_KEY` | a **separate** Cloudflare token made only for v1 |
+   | `DAILY_REPLY_CAP` | optional, default 100; `50` if the shared neurons worry Shaun |
+
+   Not needed: `N8N_GOOGLE_VERIFY_URL` (no Google), `ALLOWED_HOSTS` (the code adds `RENDER_EXTERNAL_HOSTNAME` itself).
+
+   **Separate LLM key (Shaun, Dec 3: "same account but separate api key"):** same Cloudflare account and
+   same Gemma 4 as prod, but its own token. Shaun makes it: Cloudflare → Manage Account → **Account API
+   Tokens** → Create Token → Custom, name `ANSE v1 thesis`, permissions Account · Workers AI · **Read** and
+   **Edit** → paste straight into Render as `LLM_API_KEY`. Either key can be revoked without touching the other.
+   Neurons are still shared (the 10,000/day is per account); see "Watch out".
 5. **`vercel.json`:** change the `/api/(.*)` destination to the new Render URL, commit, push.
 6. **Vercel (Shaun, dashboard):** import the repo, **Root Directory `anse/frontend`**, framework Vite.
    No `VITE_GOOGLE_CLIENT_ID`. Then put the Vercel URL into Render's `FRONTEND_URL` / CORS / CSRF.
