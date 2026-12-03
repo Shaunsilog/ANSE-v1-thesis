@@ -66,7 +66,8 @@ Not yet changed: `anse/frontend/vercel.json` still forwards `/api` to the **reti
      `FRONTEND_URL` (v1 Vercel URL), `CORS_ALLOWED_ORIGINS` / `CSRF_TRUSTED_ORIGINS` (v1 Vercel URL),
      `N8N_SEND_EMAIL_URL` = the webhook above, `N8N_WEBHOOK_SECRET` = the new secret from step 1,
      `LLM_BASE_URL` = `https://api.cloudflare.com/client/v4/accounts/<account id>/ai/v1`,
-     `LLM_MODEL=@cf/google/gemma-4-26b-a4b-it`, `LLM_API_KEY` (Cloudflare token), optional `DAILY_REPLY_CAP`.
+     `LLM_MODEL=@cf/google/gemma-4-26b-a4b-it`, `LLM_API_KEY` = a **separate** Cloudflare token made only for v1
+     (Shaun, Dec 3: "same account but separate api key"; prod's key is never used here), optional `DAILY_REPLY_CAP`.
      No `N8N_GOOGLE_VERIFY_URL` (no Google).
    - Check settings.py for the exact names of the CORS/CSRF variables before setting them.
 5. **`vercel.json`:** change the `/api/(.*)` destination to the new Render URL, commit, push.
@@ -85,7 +86,7 @@ Not yet changed: `anse/frontend/vercel.json` still forwards `/api` to the **reti
 
 ## Watch out
 
-- **Neurons are shared.** v1 uses the same Cloudflare account as prod, and prod's daily budget (9,000 of
+- **Neurons are shared.** v1 has its own API key but the same Cloudflare account as prod, and prod's daily budget (9,000 of
   10,000 free neurons) doesn't see v1's usage. The cap keeps v1 small; a separate Cloudflare token/account
   for v1 would separate them fully.
 - **Same Gmail sender as prod** (only the name and subject differ). Swap the Gmail credential in the
